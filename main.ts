@@ -132,7 +132,7 @@ function renderPixel(x: number, y: number): RGB {
   paint(sdRoundBox(x, y, 512, 360, 360, 330, 170), [252, 231, 196], 0.55);
   paint(sdRoundBox(x, y, 512, 360, 330, 300, 150), [255, 240, 210], 0.5);
   // shelves with jars (kept at the edges, uncluttered)
-  for (const sx of [128, 896]) {
+  for (const sx of x < 240 ? [128] : x > 784 ? [896] : []) {
     paint(sdRoundBox(x, y, sx, 352, 86, 10, 8), WOOD_DARK, 0.9);
     paint(sdRoundBox(x, y, sx - 42, 308, 24, 36, 10), [214, 120, 84], 0.95);
     paint(sdRoundBox(x, y, sx - 42, 276, 26, 9, 6), WOOD_DARK, 0.95);
@@ -142,32 +142,36 @@ function renderPixel(x: number, y: number): RGB {
   // floor
   paint(902 - y, [196, 116, 78]);
   paint(sdCapsule(x, y, 0, 902, W, 902, 3), [160, 88, 58]);
-  for (let i = 0; i < 5; i++) {
+  for (let i = y > 880 ? 0 : 5; i < 5; i++) {
     paint(sdCapsule(x, y, 60 + i * 230, 1010, 190 + i * 230, 918, 3), [178, 100, 66], 0.6);
   }
   // soft shadow under the robot
   paint(sdEllipse(x, y, 512, 930, 300, 40), [140, 76, 50], 0.45);
 
   // ---- tipped flour sack, bottom left, with its spill ----
+  if (x < 380 && y > 720) {
   paint(sdEllipse(x, y, 215, 922, 130, 26), FLOUR, 0.9);            // spill
   paint(sdEllipse(x, y, 300, 930, 60, 16), FLOUR, 0.8);
-  paint(sdPoly(x, y, [[92, 918], [104, 806], [196, 782], [238, 830], [224, 918]]), INK);
-  paint(sdPoly(x, y, [[100, 912], [112, 812], [192, 790], [230, 832], [217, 912]]), [222, 192, 150]);
-  paint(sdEllipse(x, y, 196, 806, 44, 20), FLOUR);                  // flour heaped at mouth
+  paint(sdPoly(x, y, [[86, 918], [112, 798], [210, 820], [232, 918]]), INK);
+  paint(sdPoly(x, y, [[95, 912], [119, 807], [204, 827], [224, 912]]), [222, 192, 150]);
+  paint(sdEllipse(x, y, 164, 812, 52, 18), [150, 116, 82]);         // open mouth
+  paint(sdEllipse(x, y, 172, 806, 46, 17), FLOUR);                  // flour heaped at mouth
+  paint(sdCapsule(x, y, 120, 842, 208, 862, 4), [196, 160, 116]);   // fold crease
   paint(sdEllipse(x, y, 158, 862, 34, 26), [240, 216, 178]);        // sack label patch
   paint(sdCapsule(x, y, 158, 884, 158, 842, 4), CRUST_DARK);        // wheat stamp
   paint(sdCapsule(x, y, 158, 856, 142, 842, 4), CRUST_DARK);
   paint(sdCapsule(x, y, 158, 856, 174, 842, 4), CRUST_DARK);
   paint(sdCapsule(x, y, 158, 870, 144, 858, 4), CRUST_DARK);
   paint(sdCapsule(x, y, 158, 870, 172, 858, 4), CRUST_DARK);
+  }
 
   // ---- robot feet and legs ----
   for (const fx of [428, 596]) {
     paint(sdCapsule(x, y, fx, 830, fx, 892, 30), INK);
     paint(sdCapsule(x, y, fx, 830, fx, 892, 23), MINT_DARK);
-    paint(sdRoundBox(x, y, fx, 908, 58, 24, 20), INK);
-    paint(sdRoundBox(x, y, fx, 906, 51, 18, 16), ORANGE);
-    paint(sdEllipse(x, y, fx - 18, 896, 26, 8), FLOUR, 0.85);       // flour on the shoe
+    paint(sdRoundBox(x, y, fx, 916, 66, 27, 22), INK);
+    paint(sdRoundBox(x, y, fx, 914, 59, 21, 18), ORANGE);
+    paint(sdEllipse(x, y, fx - 20, 902, 28, 9), FLOUR, 0.85);       // flour on the shoe
   }
 
   // ---- body ----
@@ -184,15 +188,20 @@ function renderPixel(x: number, y: number): RGB {
   // pocket
   paint(sdRoundBox(x, y, 512, 806, 74, 48, 14), CREAM);
   paint(sdRoundBox(x, y, 512, 770, 74, 10, 8), [222, 198, 164]);
-  // flour handprint + splotches on the apron
-  paint(sdEllipse(x, y, 452, 700, 40, 30), FLOUR, 0.95);
-  paint(sdCircle(x, y, 424, 662, 13), FLOUR, 0.95);
-  paint(sdCircle(x, y, 448, 652, 13), FLOUR, 0.95);
-  paint(sdCircle(x, y, 474, 658, 12), FLOUR, 0.95);
-  paint(sdEllipse(x, y, 590, 742, 46, 34), FLOUR, 0.9);
-  paint(sdEllipse(x, y, 500, 862, 66, 22), FLOUR, 0.85);
-  paint(sdCircle(x, y, 628, 668, 18), FLOUR, 0.9);
-  paint(sdCircle(x, y, 404, 800, 16), FLOUR, 0.85);
+  // flour handprint + irregular dusting on the apron
+  paint(sdEllipse(x, y, 452, 702, 34, 27), FLOUR, 0.95);
+  paint(sdCircle(x, y, 422, 664, 12), FLOUR, 0.95);
+  paint(sdCircle(x, y, 446, 652, 13), FLOUR, 0.95);
+  paint(sdCircle(x, y, 472, 656, 12), FLOUR, 0.95);
+  paint(sdCircle(x, y, 492, 670, 10), FLOUR, 0.9);
+  paint(sdEllipse(x, y, 588, 736, 38, 26), FLOUR, 0.88);
+  paint(sdCircle(x, y, 556, 716, 17), FLOUR, 0.85);
+  paint(sdCircle(x, y, 620, 758, 15), FLOUR, 0.85);
+  paint(sdEllipse(x, y, 500, 864, 58, 18), FLOUR, 0.8);
+  paint(sdCircle(x, y, 626, 664, 15), FLOUR, 0.88);
+  paint(sdCircle(x, y, 406, 798, 14), FLOUR, 0.85);
+  paint(sdCircle(x, y, 540, 660, 9), FLOUR, 0.8);
+  paint(sdCircle(x, y, 428, 842, 10), FLOUR, 0.8);
 
   // ---- arms hoisting the board (shoulders out, forearms up) ----
   const arm = (sx: number, ex: number, ey: number, hx: number, hy: number): void => {
@@ -206,8 +215,8 @@ function renderPixel(x: number, y: number): RGB {
     paint(sdCircle(x, y, hx, hy, 29), MINT_DARK);
     paint(sdEllipse(x, y, hx - 8, hy - 14, 20, 12), FLOUR, 0.9);    // floury fingers
   };
-  arm(362, 248, 772, 306, 676);
-  arm(662, 776, 792, 718, 706);
+  arm(372, 232, 788, 306, 668);
+  arm(652, 792, 808, 718, 714);
 
   // ---- neck + head ----
   paint(sdRoundBox(x, y, 512, 478, 54, 40, 16), MINT_DARK);
@@ -236,8 +245,8 @@ function renderPixel(x: number, y: number): RGB {
   paint(sdCircle(x, y, 640, 150, 22), FLOUR, 0.95);
   paint(sdCircle(x, y, 420, 176, 15), FLOUR, 0.9);
   paint(sdCircle(x, y, 604, 182, 13), FLOUR, 0.9);
-  paint(sdCapsule(x, y, 356, 168, 348, 262, 22), FLOUR, 0.95);
-  paint(sdCircle(x, y, 350, 282, 17), FLOUR, 0.95);
+  paint(sdCapsule(x, y, 356, 168, 350, 238, 21), FLOUR, 0.95);
+  paint(sdCircle(x, y, 351, 256, 16), FLOUR, 0.95);
   paint(sdCapsule(x, y, 646, 160, 656, 218, 16), FLOUR, 0.9);
 
   // face screen
@@ -259,22 +268,25 @@ function renderPixel(x: number, y: number): RGB {
   paint(sdArc(x, y, 512, 300, 58, Math.PI * 1.12, Math.PI * 1.88, 7), [255, 226, 140]); // lid line
   paint(sdCircle(x, y, 528, 308, 17), [40, 30, 24]);                // pupil, down at loaf
   paint(sdCircle(x, y, 520, 300, 6), FLOUR);                        // sparkle
-  paint(sdCapsule(x, y, 452, 226, 540, 210, 9), FLOUR, 0.9);        // proud floury brow
   // proud little smile + cheeks
   paint(sdArc(x, y, 512, 348, 40, Math.PI * 0.18, Math.PI * 0.82, 8), CREAM);
   paint(sdEllipse(x, y, 408, 352, 30, 17), PINK, 0.75);
   paint(sdEllipse(x, y, 616, 352, 30, 17), PINK, 0.75);
 
   // ---- board + lopsided loaf, tilted so the loaf slides right ----
-  const tilt = 0.075; // radians, right side down
+  const tilt = 0.10; // radians, right side down — the loaf is sliding
   const dx = x - 512;
   const dy = y - 648;
   const lx = Math.cos(tilt) * dx + Math.sin(tilt) * dy + 512;
   const ly = -Math.sin(tilt) * dx + Math.cos(tilt) * dy + 648;
 
   // steam curls rising off the loaf
-  paint(sdArc(x, y, 296, 486, 26, Math.PI * 0.9, Math.PI * 1.9, 7), FLOUR, 0.55);
-  paint(sdArc(x, y, 742, 470, 30, Math.PI * 1.1, Math.PI * 2.05, 7), FLOUR, 0.5);
+  paint(sdCircle(x, y, 322, 478, 15), FLOUR, 0.5);
+  paint(sdCircle(x, y, 306, 444, 12), FLOUR, 0.38);
+  paint(sdCircle(x, y, 318, 414, 9), FLOUR, 0.26);
+  paint(sdCircle(x, y, 716, 462, 16), FLOUR, 0.48);
+  paint(sdCircle(x, y, 734, 426, 12), FLOUR, 0.36);
+  paint(sdCircle(x, y, 724, 394, 9), FLOUR, 0.24);
 
   // loaf shadow on the board
   paint(sdEllipse(lx, ly, 540, 636, 215, 26), [90, 52, 30], 0.4);
@@ -283,10 +295,10 @@ function renderPixel(x: number, y: number): RGB {
   // one flank drooping over the board's edge like it might slide off
   const loaf = (grow: number): number => {
     const body = union(
-      sdEllipse(lx, ly, 452, 556, 158 + grow, 98 + grow),   // tall dome, left
-      sdEllipse(lx, ly, 588, 590, 140 + grow, 76 + grow),   // slumped right bulk
-      sdEllipse(lx, ly, 688, 618, 72 + grow, 54 + grow),    // drooping flank
-      sdEllipse(lx, ly, 372, 600, 68 + grow, 52 + grow),    // left shoulder
+      sdEllipse(lx, ly, 474, 556, 156 + grow, 98 + grow),   // tall dome, left
+      sdEllipse(lx, ly, 608, 592, 140 + grow, 76 + grow),   // slumped right bulk
+      sdEllipse(lx, ly, 706, 620, 72 + grow, 54 + grow),    // drooping flank
+      sdEllipse(lx, ly, 394, 600, 66 + grow, 52 + grow),    // left shoulder
     );
     return Math.max(body, ly - 648); // flat base sitting on the board
   };
@@ -296,18 +308,21 @@ function renderPixel(x: number, y: number): RGB {
   paint(loafBody, CRUST);
   // baked shading: dark underside, golden top
   paint(Math.max(sdEllipse(lx, ly, 540, 642, 220, 58), loafBody), CRUST_DARK, 0.75);
-  paint(Math.max(sdEllipse(lx, ly, 478, 506, 142, 56), loafBody), CRUST_LIGHT, 0.9);
-  paint(Math.max(sdEllipse(lx, ly, 632, 556, 84, 42), loafBody), CRUST_LIGHT, 0.55);
+  paint(Math.max(sdEllipse(lx, ly, 498, 506, 140, 56), loafBody), CRUST_LIGHT, 0.9);
+  paint(Math.max(sdEllipse(lx, ly, 650, 558, 84, 42), loafBody), CRUST_LIGHT, 0.55);
   // scoring slashes, opening cream
-  paint(sdCapsule(lx, ly, 396, 536, 452, 496, 13), [246, 214, 160]);
-  paint(sdCapsule(lx, ly, 500, 522, 562, 486, 14), [246, 214, 160]);
-  paint(sdCapsule(lx, ly, 602, 546, 654, 514, 12), [246, 214, 160]);
-  paint(sdCapsule(lx, ly, 404, 530, 446, 502, 5), CRUST_DARK, 0.6);
-  paint(sdCapsule(lx, ly, 508, 516, 556, 492, 5), CRUST_DARK, 0.6);
+  paint(sdCapsule(lx, ly, 418, 538, 472, 498, 11), [246, 214, 160]);
+  paint(sdCapsule(lx, ly, 522, 524, 582, 488, 12), [246, 214, 160]);
+  paint(sdCapsule(lx, ly, 622, 548, 672, 516, 10), [246, 214, 160]);
+  paint(sdCapsule(lx, ly, 426, 532, 466, 504, 4), CRUST_DARK, 0.75);
+  paint(sdCapsule(lx, ly, 530, 518, 576, 494, 4), CRUST_DARK, 0.75);
+  paint(sdCapsule(lx, ly, 630, 542, 666, 522, 4), CRUST_DARK, 0.7);
   // flour dusted over the crust
-  paint(sdEllipse(lx, ly, 440, 486, 66, 24), FLOUR, 0.85);
-  paint(sdEllipse(lx, ly, 586, 500, 52, 20), FLOUR, 0.8);
-  paint(sdCircle(lx, ly, 680, 566, 20), FLOUR, 0.75);
+  paint(sdEllipse(lx, ly, 462, 482, 48, 17), FLOUR, 0.7);
+  paint(sdCircle(lx, ly, 516, 492, 16), FLOUR, 0.65);
+  paint(sdEllipse(lx, ly, 606, 502, 38, 15), FLOUR, 0.65);
+  paint(sdCircle(lx, ly, 696, 570, 17), FLOUR, 0.7);
+  paint(sdCircle(lx, ly, 428, 566, 13), FLOUR, 0.6);
 
   // wooden board under the loaf
   paint(sdRoundBox(lx, ly, 500, 664, 268, 26, 22), INK);
@@ -317,12 +332,13 @@ function renderPixel(x: number, y: number): RGB {
   paint(sdEllipse(lx, ly, 330, 650, 52, 10), FLOUR, 0.8);          // flour on board
   paint(sdEllipse(lx, ly, 700, 652, 40, 9), FLOUR, 0.75);
   // the sagging flank spills OVER the board's front edge, mid-slide
-  paint(sdCapsule(lx, ly, 730, 622, 742, 690, 34), INK);
-  paint(sdCapsule(lx, ly, 730, 622, 742, 690, 27), CRUST);
-  paint(sdEllipse(lx, ly, 742, 696, 26, 20), CRUST);
-  paint(sdEllipse(lx, ly, 728, 648, 14, 26), CRUST_LIGHT, 0.8);
+  paint(sdCapsule(lx, ly, 742, 620, 756, 694, 38), INK);
+  paint(sdCapsule(lx, ly, 742, 620, 756, 694, 31), CRUST);
+  paint(sdEllipse(lx, ly, 757, 700, 30, 22), CRUST);
+  paint(sdEllipse(lx, ly, 740, 650, 15, 28), CRUST_LIGHT, 0.8);
+  paint(sdCapsule(lx, ly, 716, 640, 756, 652, 5), CRUST_DARK, 0.65); // fold crease
   // mitten hands gripping the board's front edge
-  for (const [hx, hy] of [[306, 676], [718, 706]] as Array<[number, number]>) {
+  for (const [hx, hy] of [[306, 668], [718, 714]] as Array<[number, number]>) {
     paint(sdCircle(x, y, hx, hy, 37), INK);
     paint(sdCircle(x, y, hx, hy, 30), MINT_DARK);
     paint(sdEllipse(x, y, hx - 9, hy - 15, 20, 12), FLOUR, 0.9);
@@ -331,12 +347,10 @@ function renderPixel(x: number, y: number): RGB {
 
   // pride sparkles flanking the loaf
   const sparkle = (cx: number, cy: number, s: number): void => {
-    paint(sdPoly(x, y, [
-      [cx, cy - s], [cx + s * 0.24, cy - s * 0.24], [cx + s, cy],
-      [cx + s * 0.24, cy + s * 0.24], [cx, cy + s],
-      [cx - s * 0.24, cy + s * 0.24], [cx - s, cy],
-      [cx - s * 0.24, cy - s * 0.24],
-    ]), [255, 214, 110], 0.95);
+    if (Math.abs(x - cx) > s + 4 || Math.abs(y - cy) > s + 4) return;
+    const v = sdPoly(x, y, [[cx, cy - s], [cx + s * 0.26, cy], [cx, cy + s], [cx - s * 0.26, cy]]);
+    const h = sdPoly(x, y, [[cx - s, cy], [cx, cy - s * 0.26], [cx + s, cy], [cx, cy + s * 0.26]]);
+    paint(Math.min(v, h), [255, 214, 110], 0.95);
   };
   sparkle(196, 500, 34);
   sparkle(838, 520, 40);
@@ -345,7 +359,9 @@ function renderPixel(x: number, y: number): RGB {
 
   // flour motes drifting in the warm air
   for (const [mx, my, mr, ma] of MOTES) {
-    paint(sdCircle(x, y, mx, my, mr), FLOUR, ma);
+    if (Math.abs(x - mx) < mr + 3 && Math.abs(y - my) < mr + 3) {
+      paint(sdCircle(x, y, mx, my, mr), FLOUR, ma);
+    }
   }
 
   // gentle vignette
